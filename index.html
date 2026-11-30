@@ -82,12 +82,8 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-extrabold text-lg leading-tight tracking-wide">Don Waldino</h1>
-            <span class="text-[10px] bg-amber-400 text-slate-900 font-bold px-1.5 py-0.5 rounded">App Ventas</span>
+            <span class="text-[10px] bg-amber-400 text-slate-900 font-bold px-1.5 py-0.5 rounded">App de Ventas y Stock</span>
           </div>
-          <p class="text-xs text-red-200 flex items-center gap-1">
-            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
-            Encargada: <span class="font-semibold text-white">Jazmín Rodríguez</span>
-          </p>
         </div>
       </div>
 
@@ -466,13 +462,36 @@
               </button>
             </div>
 
-            <!-- Pack Completo -->
+            <!-- Pack Completo (nuevo, todos los productos) -->
+            <div class="bg-gradient-to-br from-red-50 via-amber-50 to-orange-50 border-2 border-amber-400 hover:border-amber-600 rounded-2xl p-4 transition shadow-sm relative flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start">
+                  <div>
+                    <span class="pack-ahorro text-[11px] font-black uppercase text-amber-800 bg-amber-200 px-2 py-0.5 rounded-full" data-pack="pack_total">Ahorro Gs</span>
+                    <h4 class="font-black text-slate-900 text-lg mt-1">Pack Completo</h4>
+                  </div>
+                  <span class="font-black text-xl text-chili-700">Gs 150.000</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-2">
+                  <span class="font-semibold text-slate-800">Incluye 7 productos (uno de cada uno):</span><br>
+                  • Sriracha (001) · Mermelada (002)<br>
+                  • Pasta de Ají (003) · Aceite Oriental (004)<br>
+                  • Pickles chico (005) · Pickles grande (006)<br>
+                  • Pasta Ají y Morrones (007)
+                </p>
+              </div>
+              <button onclick="addToCart('pack_total')" class="mt-4 w-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold py-2 px-3 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Agregar Pack Completo
+              </button>
+            </div>
+
+            <!-- Pack Clásico (clave interna pack_completo) -->
             <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 hover:border-amber-500 rounded-2xl p-4 transition shadow-sm relative flex flex-col justify-between">
               <div>
                 <div class="flex justify-between items-start">
                   <div>
                     <span class="text-[11px] font-black uppercase text-amber-800 bg-amber-200 px-2 py-0.5 rounded-full">Ahorro Gs 20.000</span>
-                    <h4 class="font-black text-slate-900 text-lg mt-1">Pack Completo</h4>
+                    <h4 class="font-black text-slate-900 text-lg mt-1">Pack Clásico</h4>
                   </div>
                   <span class="font-black text-xl text-chili-700">Gs 120.000</span>
                 </div>
@@ -485,17 +504,17 @@
                 </p>
               </div>
               <button onclick="addToCart('pack_completo')" class="mt-4 w-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold py-2 px-3 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i> Agregar Pack Completo
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Agregar Pack Clásico
               </button>
             </div>
 
-            <!-- Pack Clásico -->
+            <!-- Pack Básico (clave interna pack_clasico) -->
             <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 hover:border-amber-500 rounded-2xl p-4 transition shadow-sm relative flex flex-col justify-between">
               <div>
                 <div class="flex justify-between items-start">
                   <div>
                     <span class="text-[11px] font-black uppercase text-amber-800 bg-amber-200 px-2 py-0.5 rounded-full">Ahorro Gs 10.000</span>
-                    <h4 class="font-black text-slate-900 text-lg mt-1">Pack Clásico</h4>
+                    <h4 class="font-black text-slate-900 text-lg mt-1">Pack Básico</h4>
                   </div>
                   <span class="font-black text-xl text-chili-700">Gs 90.000</span>
                 </div>
@@ -507,7 +526,7 @@
                 </p>
               </div>
               <button onclick="addToCart('pack_clasico')" class="mt-4 w-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold py-2 px-3 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i> Agregar Pack Clásico
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Agregar Pack Básico
               </button>
             </div>
 
@@ -1237,19 +1256,20 @@
           </div>
         </div>
 
-        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+        <div id="cierre-reparto" class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
           <label class="block text-xs font-bold text-amber-900 uppercase mb-1">💵 ¿A quién se entregó el efectivo?</label>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="cierre-entregado-a" onchange="document.getElementById('cierre-entregado-otro').classList.toggle('hidden', this.value !== 'Otro')" class="w-full bg-white border border-amber-300 rounded-lg p-2.5 text-sm font-bold">
-              <option value="Dany">Dany</option>
-              <option value="Waldi">Waldi</option>
-              <option value="Otro">Otro…</option>
-              <option value="">Todavía lo tiene Jazmín</option>
-            </select>
+          <p class="text-[10px] text-amber-800 mb-2">Podés dividirlo en varias partidas: entregas a una persona, gastos o lo que quedó con Jazmín. La suma debe ser igual al efectivo recaudado.</p>
+          <div class="mb-2">
+            <label class="block text-[10px] font-bold text-amber-900 uppercase mb-0.5">Fecha de la entrega</label>
             <input type="date" id="cierre-entrega-fecha" class="w-full bg-white border border-amber-300 rounded-lg p-2.5 text-sm font-semibold">
           </div>
-          <input type="text" id="cierre-entregado-otro" placeholder="Nombre de quien recibió" class="hidden mt-2 w-full bg-white border border-amber-300 rounded-lg p-2.5 text-sm">
-          <p class="text-[10px] text-amber-800 mt-1">Después, quien lo recibió registra el depósito en la cuenta de Don Waldino y la operación queda cerrada.</p>
+          <div id="cierre-partidas" class="space-y-2"></div>
+          <button type="button" onclick="addPartidaEfectivo()" class="mt-2 w-full py-2 bg-white hover:bg-amber-100 border border-dashed border-amber-400 text-amber-900 font-bold rounded-lg text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Agregar partida
+          </button>
+          <div id="cierre-partidas-resumen" class="mt-2 p-2 bg-white border border-amber-200 rounded-lg text-xs space-y-0.5"></div>
+          <p id="cierre-reparto-bloqueado" class="hidden text-[11px] text-amber-900 font-bold mt-2"></p>
+          <p class="text-[10px] text-amber-800 mt-2">Después, quien lo recibió registra el depósito en la cuenta de Don Waldino y la operación queda cerrada. La comisión de Jazmín no sale del efectivo: se paga por transferencia.</p>
         </div>
 
         <div>
@@ -1710,7 +1730,7 @@
       },
       pack_completo: {
         id: "PACK-COMPLETO",
-        name: "Pack Completo",
+        name: "Pack Clásico", // antes "Pack Completo" (clave interna sin cambios)
         price: 120000,
         saving: 20000,
         items: ["001", "002", "007", "005"], // Sriracha + Mermelada + Pasta Ají y Morrones + Pickles chico
@@ -1718,11 +1738,18 @@
       },
       pack_clasico: {
         id: "PACK-CLASICO",
-        name: "Pack Clásico",
+        name: "Pack Básico", // antes "Pack Clásico" (clave interna sin cambios)
         price: 90000,
         saving: 10000,
         items: ["001", "002", "007"], // Sriracha + Mermelada + Pasta Ají y Morrones
         itemLabels: "Sriracha + Mermelada + Ají/Morrones"
+      },
+      pack_total: {
+        id: "PACK-TOTAL",
+        name: "Pack Completo", // NUEVO: todos los productos (001 a 007)
+        price: 150000,
+        items: ["001", "002", "003", "004", "005", "006", "007"],
+        itemLabels: "Los 7 productos (001 a 007)"
       },
       pack_don_waldino: {
         id: "PACK-DON-WALDINO",
@@ -1733,6 +1760,21 @@
         itemLabels: "Sriracha + Pickles chico + Ají/Morrones"
       }
     };
+
+    // Ahorro de cada pack = suma de precios de sus componentes - precio del pack (se calcula, no se escribe a mano)
+    // Se resuelve con el precio vigente del catálogo (products) y, si aún no cargó, con el de la lista base.
+    const PACK_BASE_PRICES = { "001": 20000, "002": 40000, "003": 40000, "004": 40000, "005": 40000, "006": 60000, "007": 40000 };
+    function packSaving(pack) {
+      const sum = pack.items.reduce((a, id) => {
+        const prod = (typeof products !== "undefined" && Array.isArray(products)) ? products.find(p => p.id === id) : null;
+        return a + (prod ? prod.price : (PACK_BASE_PRICES[id] || 0));
+      }, 0);
+      return sum - pack.price;
+    }
+    // Nombre visible de un pack vendido: usa el nombre actual según la clave interna (ventas viejas guardaron el nombre anterior)
+    function packDisplayName(it) {
+      return (it.packKey && PACK_DEFINITIONS[it.packKey]) ? PACK_DEFINITIONS[it.packKey].name : it.packName;
+    }
 
     // Venta histórica de la 1ra Feria (03/10/2026 - Plaza Italia)
     // No descuenta stock central (ya contemplado)
@@ -2009,6 +2051,10 @@
 
     /* Fotos en tarjetas de Packs */
     function renderPackThumbs() {
+      document.querySelectorAll(".pack-ahorro[data-pack]").forEach(el => {
+        const pk = PACK_DEFINITIONS[el.dataset.pack];
+        if (pk) el.textContent = "Ahorro " + formatGs(packSaving(pk));
+      });
       Object.entries(PACK_DEFINITIONS).forEach(([key, pack]) => {
         const btn = document.querySelector(`button[onclick="addToCart('${key}')"]`);
         if (!btn) return;
@@ -2498,7 +2544,7 @@
           totalComm += s.comision;
 
           const itemsText = s.items.map(it => {
-            if (it.isPack) return `<span class="badge-pack text-white text-[10px] font-bold px-1.5 py-0.2 rounded mr-1">PACK</span> ${it.qty}x ${it.packName}`;
+            if (it.isPack) return `<span class="badge-pack text-white text-[10px] font-bold px-1.5 py-0.2 rounded mr-1">PACK</span> ${it.qty}x ${packDisplayName(it)}`;
             return `${it.qty}x ${it.name}`;
           }).join("<br>");
 
@@ -2554,7 +2600,7 @@
           else if (s.canal === "web") web += s.total;
 
           const itemsText = s.items.map(it => {
-            if (it.isPack) return `<span class="badge-pack text-white text-[10px] font-bold px-1.5 py-0.2 rounded mr-1">PACK</span> ${it.qty}x ${it.packName}`;
+            if (it.isPack) return `<span class="badge-pack text-white text-[10px] font-bold px-1.5 py-0.2 rounded mr-1">PACK</span> ${it.qty}x ${packDisplayName(it)}`;
             return `${it.qty}x ${it.name}`;
           }).join(", ");
 
@@ -3003,7 +3049,7 @@
 
         const itemsSummary = s.items.map(it => {
           if (it.isPack) {
-            return `<span class="badge-pack text-white text-[10px] font-black px-1.5 py-0.2 rounded mr-1">PACK</span> <b>${it.qty}x ${it.packName}</b> (${it.deductedItems.join(",")})`;
+            return `<span class="badge-pack text-white text-[10px] font-black px-1.5 py-0.2 rounded mr-1">PACK</span> <b>${it.qty}x ${packDisplayName(it)}</b> (${it.deductedItems.join(",")})`;
           }
           return `${it.qty}x ${it.name}`;
         }).join("<br>");
@@ -3341,6 +3387,35 @@ _Stock automático - Don Waldino_`;
     }
     const CUENTA_DW = "Cuenta Don Waldino (Banco Continental)";
 
+    // Saldo del efectivo cuando los pasos traen monto (reparto en partidas).
+    // Devuelve null si son pasos viejos (sin monto): ahí vale la lógica anterior (el último paso manda).
+    function efectivoBalance(pasos, efectivo) {
+      if (!pasos.some(p => p.monto != null)) return null;
+      const held = { "Jazmín": efectivo };
+      let gastos = 0, depositado = 0;
+      const mover = (de, a, monto) => { held[de] = (held[de] || 0) - monto; if (a) held[a] = (held[a] || 0) + monto; };
+      pasos.forEach(p => {
+        const de = p.de || "Jazmín";
+        const m = p.monto != null ? p.monto : (held[de] || 0);
+        if (p.tipo === "entrega") mover(de, p.a, m);
+        else if (p.tipo === "gasto") { mover(de, null, m); gastos += m; }
+        else if (p.tipo === "deposito") { mover(de, null, m); depositado += m; }
+        else if (p.tipo === "otro") { mover(de, null, m); }
+        // "queda": anotación; el saldo ya está en Jazmín
+      });
+      const otros = Object.entries(held).filter(([k, v]) => k !== "Jazmín" && v > 0);
+      const jaz = held["Jazmín"] || 0;
+      return { held, otros, jaz, gastos, depositado, pendiente: otros.reduce((a, [, v]) => a + v, 0) + jaz };
+    }
+    function pasoTexto(p) {
+      const m = p.monto != null ? " " + formatGs(p.monto) : "";
+      if (p.tipo === "entrega") return `entregado${m} a ${p.a}`;
+      if (p.tipo === "gasto") return `gasto${m}: ${p.a}`;
+      if (p.tipo === "queda") return `quedó con Jazmín${m}`;
+      if (p.tipo === "deposito") return `depositado${m} en cuenta DW`;
+      return `otro destino${m}: ${p.a}`;
+    }
+
     /* ========================================================
        DEGUSTACIONES / CORTESÍAS
        ======================================================== */
@@ -3655,8 +3730,8 @@ _Stock automático - Don Waldino_`;
       const lineas = {};
       let frascos = 0;
       ventas.forEach(s => s.items.forEach(it => {
-        const key = it.isPack ? "PACK:" + it.packName : it.id;
-        if (!lineas[key]) lineas[key] = { isPack: !!it.isPack, id: it.id, name: it.isPack ? it.packName : it.name, qty: 0, subtotal: 0, items: it.deductedItems || [], notas: [] };
+        const key = it.isPack ? "PACK:" + (it.packKey || it.packName) : it.id;
+        if (!lineas[key]) lineas[key] = { isPack: !!it.isPack, id: it.id, name: it.isPack ? packDisplayName(it) : it.name, qty: 0, subtotal: 0, items: it.deductedItems || [], notas: [] };
         lineas[key].qty += it.qty;
         lineas[key].subtotal += it.subtotal;
         if (it.nota) lineas[key].notas.push(it.nota);
@@ -3689,7 +3764,13 @@ _Stock automático - Don Waldino_`;
       const pasos = traza.efectivo.pasos || [];
       const ultimo = pasos[pasos.length - 1] || null;
       let efEstado, efTexto;
+      const balance = efectivo > 0 ? efectivoBalance(pasos, efectivo) : null;
       if (efectivo <= 0) { efEstado = "na"; efTexto = "Sin efectivo"; }
+      else if (balance) {
+        if (balance.pendiente <= 0) { efEstado = "cerrado"; efTexto = "Cerrado" + (balance.depositado ? ": depositado " + formatGs(balance.depositado) : "") + (balance.gastos ? (balance.depositado ? " + " : ": ") + "gastos " + formatGs(balance.gastos) : ""); }
+        else if (balance.otros.length) { efEstado = "entregado"; efTexto = "En poder de " + balance.otros.map(([k, v]) => k + " " + formatGs(v)).join(", ") + (balance.jaz > 0 ? " · Jazmín " + formatGs(balance.jaz) : ""); }
+        else { efEstado = "jazmin"; efTexto = "En poder de Jazmín (" + formatGs(balance.jaz) + ")"; }
+      }
       else if (!ultimo) { efEstado = "jazmin"; efTexto = "En poder de Jazmín"; }
       else if (ultimo.tipo === "entrega") { efEstado = "entregado"; efTexto = "En poder de " + ultimo.a; }
       else if (ultimo.tipo === "deposito") { efEstado = "cerrado"; efTexto = "Depositado ✔"; }
@@ -3702,7 +3783,7 @@ _Stock automático - Don Waldino_`;
         fecha, ventas, cierre, cerrada: isFeriaCerrada(fecha), total, comision,
         lineas: Object.values(lineas), frascos, efectivo, trans, efectivoReg, transReg,
         comprobantes, diferencia, aEntregar, mesa, neto: total - comision - mesa, degusts,
-        pasos, efEstado, efTexto, comPagada, comisionPago: traza.comision || { pagada: false },
+        pasos, balance, efEstado, efTexto, comPagada, comisionPago: traza.comision || { pagada: false },
         observaciones: cierre ? cierre.observaciones : (ventas.find(v => v.observacion) || {}).observacion || ""
       };
     }
@@ -3845,7 +3926,23 @@ _Stock automático - Don Waldino_`;
         if (!a) { alert("Detallá qué se hizo con el efectivo."); return; }
       }
       const t = getTraza(fecha);
-      t.efectivo.pasos.push({ tipo, a, fecha: fechaMov, ref, registrado: new Date().toISOString() });
+      const rr = buildFeriaResumen(fecha);
+      const bal = rr.balance;
+      if (bal) {
+        // Reparto con montos: cada movimiento lleva monto y de quién sale el efectivo
+        const ahora = new Date().toISOString();
+        if (tipo === "entrega") {
+          // Solo se puede pasar lo que todavía tiene Jazmín; lo de otras personas se deposita o se detalla en "otro".
+          if (bal.jaz <= 0) { alert("Jazmín ya no tiene efectivo para entregar. Registrá el depósito u otro destino."); return; }
+          t.efectivo.pasos.push({ tipo, a, monto: bal.jaz, de: "Jazmín", fecha: fechaMov, ref, registrado: ahora });
+        } else {
+          // Con efectivo en manos de otras personas, el movimiento se aplica a esas partidas; lo que retiene Jazmín queda aparte hasta su turno.
+          const fuentes = Object.entries(bal.held).filter(([k, v]) => v > 0 && (bal.otros.length === 0 || k !== "Jazmín"));
+          fuentes.forEach(([quien, v]) => t.efectivo.pasos.push({ tipo, a, monto: v, de: quien, fecha: fechaMov, ref, registrado: ahora }));
+        }
+      } else {
+        t.efectivo.pasos.push({ tipo, a, fecha: fechaMov, ref, registrado: new Date().toISOString() });
+      }
       saveTrazas();
       renderAll();
       showResumenFeria(fecha);
@@ -3856,8 +3953,11 @@ _Stock automático - Don Waldino_`;
       const t = getTraza(fecha);
       const ult = t.efectivo.pasos[t.efectivo.pasos.length - 1];
       if (!ult) return;
-      if (!confirm(`¿Deshacer el último movimiento (${ult.tipo === "entrega" ? "entrega a " + ult.a : ult.a})?`)) return;
-      t.efectivo.pasos.pop();
+      if (!confirm(`¿Deshacer el último movimiento (${ult.tipo === "entrega" ? "entrega a " + ult.a : ult.a}${ult.monto != null ? ", " + formatGs(ult.monto) : ""})?`)) return;
+      // Un movimiento registrado de una vez (varios depósitos) se deshace junto
+      const lote = ult.registrado;
+      do { t.efectivo.pasos.pop(); }
+      while (lote && t.efectivo.pasos.length && t.efectivo.pasos[t.efectivo.pasos.length - 1].registrado === lote && ult.monto != null && ult.tipo !== "entrega");
       saveTrazas();
       renderAll();
       showResumenFeria(fecha);
@@ -3911,11 +4011,121 @@ _Stock automático - Don Waldino_`;
       cierreFechaPreset = null;
       prefillCierreMontos();
       document.getElementById("cierre-obs").value = "";
-      document.getElementById("cierre-entregado-a").value = "Dany";
-      document.getElementById("cierre-entregado-otro").value = "";
-      document.getElementById("cierre-entregado-otro").classList.add("hidden");
       document.getElementById("cierre-entrega-fecha").value = todayLocal();
+      resetPartidasEfectivo();
       recalcCierreFeria();
+    }
+
+
+    /* ========================================================
+       REPARTO DEL EFECTIVO EN PARTIDAS (cierre de feria)
+       Cada partida: tipo "entrega" (a una persona), "gasto" (concepto libre) o "queda" (con Jazmín).
+       Se guardan como pasos en dw_trazas_efectivo_v1 con el campo `monto`.
+       Los registros viejos (sin monto) siguen valiendo como una sola entrega del total.
+       ======================================================== */
+    let partidasEfectivo = [];
+    function nuevaPartida(tipo) { return { tipo: tipo || "entrega", persona: "Dany", otro: "", concepto: "", monto: 0, auto: false }; }
+    function nombrePersonaPartida(pt) { return pt.persona === "Otro" ? (pt.otro || "").trim() : pt.persona; }
+
+    function resetPartidasEfectivo() {
+      const pt = nuevaPartida("entrega");
+      pt.auto = true; // sigue al efectivo ingresado hasta que se edite a mano
+      partidasEfectivo = [pt];
+      renderPartidasEfectivo();
+    }
+    function addPartidaEfectivo() {
+      const ef = parseInt(document.getElementById("cierre-efectivo").value) || 0;
+      const asignado = partidasEfectivo.reduce((a, p) => a + (p.auto ? 0 : p.monto), 0);
+      partidasEfectivo.forEach(p => { if (p.auto) p.auto = false; });
+      const pt = nuevaPartida("gasto");
+      pt.monto = Math.max(0, ef - partidasEfectivo.reduce((a, p) => a + p.monto, 0));
+      partidasEfectivo.push(pt);
+      renderPartidasEfectivo();
+    }
+    function removePartidaEfectivo(i) {
+      partidasEfectivo.splice(i, 1);
+      if (partidasEfectivo.length === 0) resetPartidasEfectivo(); else renderPartidasEfectivo();
+    }
+    function setPartidaEfectivo(i, campo, valor) {
+      const pt = partidasEfectivo[i];
+      if (!pt) return;
+      if (campo === "monto") { pt.monto = Math.max(0, parseInt(valor) || 0); pt.auto = false; }
+      else pt[campo] = valor;
+      if (campo === "tipo" || campo === "persona") renderPartidasEfectivo(); else resumenPartidasEfectivo();
+    }
+    function syncPartidasConEfectivo(efectivo, fecha) {
+      // Bloquear el reparto si esa feria ya tiene movimientos registrados (no se pisan)
+      const tr = trazas[fecha];
+      const hay = !!(tr && tr.efectivo && tr.efectivo.pasos && tr.efectivo.pasos.length);
+      const bloq = document.getElementById("cierre-reparto-bloqueado");
+      if (bloq) {
+        bloq.classList.toggle("hidden", !hay);
+        bloq.textContent = hay ? "ℹ️ Esta feria ya tiene movimientos de efectivo registrados; el reparto no se modifica desde acá (usá la trazabilidad del resumen)." : "";
+      }
+      ["cierre-partidas", "cierre-partidas-resumen"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", hay); });
+      if (partidasEfectivo.length === 1 && partidasEfectivo[0].auto && partidasEfectivo[0].monto !== efectivo) {
+        partidasEfectivo[0].monto = efectivo;
+        renderPartidasEfectivo();
+      } else {
+        resumenPartidasEfectivo();
+      }
+    }
+    function validarPartidasEfectivo(efectivo) {
+      let suma = 0;
+      for (let i = 0; i < partidasEfectivo.length; i++) {
+        const pt = partidasEfectivo[i];
+        if (!(pt.monto > 0)) return { ok: false, msg: `La partida ${i + 1} necesita un monto mayor a 0.` };
+        if (pt.tipo === "entrega" && !nombrePersonaPartida(pt)) return { ok: false, msg: `Partida ${i + 1}: indicá a quién se entregó.` };
+        if (pt.tipo === "gasto" && !pt.concepto.trim()) return { ok: false, msg: `Partida ${i + 1}: escribí el concepto del gasto.` };
+        suma += pt.monto;
+      }
+      if (suma !== efectivo) {
+        const dif = efectivo - suma;
+        return { ok: false, msg: `El reparto no cuadra: efectivo ${formatGs(efectivo)}, asignado ${formatGs(suma)}. ${dif > 0 ? "Falta asignar " : "Te pasaste por "}${formatGs(Math.abs(dif))}.` };
+      }
+      return { ok: true };
+    }
+    function resumenPartidasEfectivo() {
+      const el = document.getElementById("cierre-partidas-resumen");
+      if (!el) return;
+      const ef = parseInt(document.getElementById("cierre-efectivo").value) || 0;
+      const suma = partidasEfectivo.reduce((a, p) => a + p.monto, 0);
+      const falta = ef - suma;
+      const ok = falta === 0;
+      el.innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-600">Recaudado en efectivo:</span><b>${formatGs(ef)}</b></div>
+        <div class="flex justify-between"><span class="text-slate-600">Asignado:</span><b>${formatGs(suma)}</b></div>
+        <div class="flex justify-between border-t border-amber-100 pt-0.5 ${ok ? "text-emerald-700" : "text-red-600"} font-black">
+          <span>${ok ? "✅ Todo asignado" : falta > 0 ? "⚠️ Falta asignar:" : "⚠️ Te pasaste por:"}</span><span>${ok ? formatGs(0) : formatGs(Math.abs(falta))}</span>
+        </div>`;
+    }
+    function renderPartidasEfectivo() {
+      const cont = document.getElementById("cierre-partidas");
+      if (!cont) return;
+      const inp = "w-full bg-white border border-amber-300 rounded-lg p-2.5 text-sm";
+      cont.innerHTML = partidasEfectivo.map((pt, i) => `
+        <div class="p-2 bg-white border border-amber-200 rounded-lg space-y-2" data-partida="${i}">
+          <div class="flex gap-2">
+            <select onchange="setPartidaEfectivo(${i}, 'tipo', this.value)" class="${inp} font-bold">
+              <option value="entrega" ${pt.tipo === "entrega" ? "selected" : ""}>🤝 Entregado a…</option>
+              <option value="gasto" ${pt.tipo === "gasto" ? "selected" : ""}>🧾 Gasto</option>
+              <option value="queda" ${pt.tipo === "queda" ? "selected" : ""}>👤 Quedó con Jazmín</option>
+            </select>
+            ${partidasEfectivo.length > 1 ? `<button type="button" onclick="removePartidaEfectivo(${i})" aria-label="Quitar partida" class="shrink-0 w-11 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg flex items-center justify-center font-black">✕</button>` : ""}
+          </div>
+          ${pt.tipo === "entrega" ? `
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="setPartidaEfectivo(${i}, 'persona', this.value)" class="${inp} font-bold">
+              <option value="Dany" ${pt.persona === "Dany" ? "selected" : ""}>Dany</option>
+              <option value="Waldi" ${pt.persona === "Waldi" ? "selected" : ""}>Waldi</option>
+              <option value="Otro" ${pt.persona === "Otro" ? "selected" : ""}>Otro…</option>
+            </select>
+            ${pt.persona === "Otro" ? `<input type="text" value="${(pt.otro || "").replace(/"/g, "&quot;")}" oninput="setPartidaEfectivo(${i}, 'otro', this.value)" placeholder="Nombre de quien recibió" class="${inp}">` : ""}
+          </div>` : ""}
+          ${pt.tipo === "gasto" ? `<input type="text" value="${(pt.concepto || "").replace(/"/g, "&quot;")}" oninput="setPartidaEfectivo(${i}, 'concepto', this.value)" placeholder="Concepto (ej: Compra servilletas)" class="${inp}">` : ""}
+          <input type="number" inputmode="numeric" min="0" value="${pt.monto || ""}" oninput="setPartidaEfectivo(${i}, 'monto', this.value)" placeholder="Monto en Gs" class="${inp} font-bold">
+        </div>`).join("");
+      resumenPartidasEfectivo();
     }
 
     function prefillCierreMontos() {
@@ -3936,6 +4146,7 @@ _Stock automático - Don Waldino_`;
       const gananciaNeta = totalVentas - comision - COSTO_MESA;
       const diferencia = (efectivoIngresado + transIngresado) - totalVentas;
       const efectivoAEntregar = efectivoIngresado;
+      syncPartidasConEfectivo(efectivoIngresado, fechaVal);
       const totalDegustUnids = r.degusts.reduce((acc, d) => acc + d.cantidad, 0);
 
       const resumenContainer = document.getElementById("cierre-resumen-ventas");
@@ -3985,6 +4196,21 @@ _Stock automático - Don Waldino_`;
       const efectivoIngresado = parseInt(document.getElementById("cierre-efectivo").value) || 0;
       const transIngresado = parseInt(document.getElementById("cierre-transferencias").value) || 0;
       const obs = document.getElementById("cierre-obs").value.trim();
+      // Reparto del efectivo en partidas (solo si todavía no hay movimientos registrados para esa feria)
+      const trazaPrev = trazas[fechaVal];
+      const yaHayPasos = !!(trazaPrev && trazaPrev.efectivo && trazaPrev.efectivo.pasos && trazaPrev.efectivo.pasos.length);
+      let pasosNuevos = [];
+      if (efectivoIngresado > 0 && !yaHayPasos) {
+        const v = validarPartidasEfectivo(efectivoIngresado);
+        if (!v.ok) { alert(v.msg); return; }
+        const fechaEntrega = document.getElementById("cierre-entrega-fecha").value || todayLocal();
+        pasosNuevos = partidasEfectivo.map(pt => {
+          const base = { monto: pt.monto, fecha: fechaEntrega, ref: "", registrado: new Date().toISOString() };
+          if (pt.tipo === "entrega") return Object.assign({ tipo: "entrega", a: nombrePersonaPartida(pt) }, base);
+          if (pt.tipo === "gasto") return Object.assign({ tipo: "gasto", a: pt.concepto.trim() }, base);
+          return Object.assign({ tipo: "queda", a: "Jazmín" }, base);
+        });
+      }
       const diferencia = (efectivoIngresado + transIngresado) - r.total;
       if (diferencia !== 0 && !confirm(`El cobro declarado no cuadra con las ventas (${diferencia > 0 ? "sobran" : "faltan"} ${formatGs(Math.abs(diferencia))}). ¿Cerrar igual?`)) return;
 
@@ -4016,12 +4242,12 @@ _Stock automático - Don Waldino_`;
       cierresFeria.sort((a, b) => b.fecha.localeCompare(a.fecha));
       saveCierres();
 
-      // Registrar a quién se entregó el efectivo (si corresponde y aún no hay movimientos)
-      let receptor = document.getElementById("cierre-entregado-a").value;
-      if (receptor === "Otro") receptor = document.getElementById("cierre-entregado-otro").value.trim();
+      // Registrar el reparto del efectivo (entregas / gastos / lo que queda con Jazmín)
       const t = getTraza(fechaVal);
-      if (receptor && efectivoIngresado > 0 && t.efectivo.pasos.length === 0) {
-        t.efectivo.pasos.push({ tipo: "entrega", a: receptor, fecha: document.getElementById("cierre-entrega-fecha").value || todayLocal(), ref: "", registrado: new Date().toISOString() });
+      if (pasosNuevos.length && t.efectivo.pasos.length === 0) {
+        pasosNuevos.forEach(ps => t.efectivo.pasos.push(ps));
+        cierre.efectivoPartidas = pasosNuevos.map(ps => ({ tipo: ps.tipo, a: ps.a, monto: ps.monto }));
+        saveCierres();
       }
       saveTrazas();
 
@@ -4159,7 +4385,12 @@ _Stock automático - Don Waldino_`;
       if (r.efectivo > 0) {
         const pasos = [pasoHtml("1", `Recaudado por Jazmín: ${formatGs(r.efectivo)}`, `Feria ${fmtFecha(f)}`, "bg-slate-200")];
         r.pasos.forEach((p, i) => {
-          if (p.tipo === "entrega") pasos.push(pasoHtml(i + 2, `Entregado a: ${p.a}`, `${fmtFecha(p.fecha)}${p.ref ? " · " + p.ref : ""}`, "bg-amber-200"));
+          const mt = p.monto != null ? ` ${formatGs(p.monto)}` : "";
+          if (p.tipo === "gasto") pasos.push(pasoHtml("🧾", `Gasto${mt}: ${p.a}`, fmtFecha(p.fecha), "bg-rose-200"));
+          else if (p.tipo === "queda") pasos.push(pasoHtml("👤", `Quedó con Jazmín${mt}`, fmtFecha(p.fecha), "bg-slate-200"));
+          else if (p.tipo === "entrega" && p.monto != null) pasos.push(pasoHtml(i + 2, `Entregado${mt} a: ${p.a}`, `${fmtFecha(p.fecha)}${p.ref ? " · " + p.ref : ""}`, "bg-amber-200"));
+          else if (p.tipo === "deposito" && p.monto != null) pasos.push(pasoHtml("✔", `Depositado${mt} en ${p.a}`, `${fmtFecha(p.fecha)}${p.ref ? " · Comprobante: " + p.ref : ""}`, "bg-emerald-300"));
+          else if (p.tipo === "entrega") pasos.push(pasoHtml(i + 2, `Entregado a: ${p.a}`, `${fmtFecha(p.fecha)}${p.ref ? " · " + p.ref : ""}`, "bg-amber-200"));
           else if (p.tipo === "deposito") pasos.push(pasoHtml("✔", `Depositado en ${p.a}`, `${fmtFecha(p.fecha)}${p.ref ? " · Comprobante: " + p.ref : ""}`, "bg-emerald-300"));
           else pasos.push(pasoHtml("✔", `Otro destino: ${p.a}`, fmtFecha(p.fecha), "bg-blue-200"));
         });
@@ -4176,7 +4407,7 @@ _Stock automático - Don Waldino_`;
             <div class="font-bold text-slate-700">Registrar siguiente movimiento (${r.efTexto}):</div>
             <select id="traza-tipo" onchange="onTrazaTipoChange()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-bold">
               ${r.efEstado === "entregado" ? `<option value="deposito">🏦 Depositado en ${CUENTA_DW}</option>` : ""}
-              <option value="entrega">🤝 Entregado a otra persona</option>
+              ${(!r.balance || r.balance.jaz > 0) ? `<option value="entrega">🤝 Entregado a otra persona</option>` : ""}
               ${r.efEstado === "jazmin" ? `<option value="deposito">🏦 Jazmín lo depositó en ${CUENTA_DW}</option>` : ""}
               <option value="otro">📝 Otro destino (detallar)</option>
             </select>
@@ -4235,7 +4466,7 @@ ${prods || "Sin ventas"}
 📊 *LIQUIDACIÓN:*
 • Comisión Jazmín (15%): *${formatGs(r.comision)}* — por transferencia ${r.comPagada ? "✅ pagada" + (r.comisionPago.fecha ? " " + fmtFecha(r.comisionPago.fecha) : "") : "⏳ pendiente"}
 • Efectivo a entregar (completo): *${formatGs(r.efectivo)}*
-• Estado del efectivo: ${r.pasos.length ? r.pasos.map(p => p.tipo === "entrega" ? "entregado a " + p.a + " (" + fmtFecha(p.fecha) + ")" : p.tipo === "deposito" ? "depositado en cuenta DW (" + fmtFecha(p.fecha) + (p.ref ? ", comp. " + p.ref : "") + ") ✅" : "otro destino: " + p.a).join(" ➔ ") : "en poder de Jazmín"}
+• Estado del efectivo: ${r.balance ? "\n   • " : ""}${r.pasos.length ? r.pasos.map(p => p.monto != null ? pasoTexto(p) + " (" + fmtFecha(p.fecha) + (p.ref ? ", comp. " + p.ref : "") + ")" : p.tipo === "entrega" ? "entregado a " + p.a + " (" + fmtFecha(p.fecha) + ")" : p.tipo === "deposito" ? "depositado en cuenta DW (" + fmtFecha(p.fecha) + (p.ref ? ", comp. " + p.ref : "") + ") ✅" : "otro destino: " + p.a).join(r.balance ? "\n   • " : " ➔ ") : "en poder de Jazmín"}
 • Costo Mesa: ${formatGs(r.mesa)} _(Asumido x Don Waldino)_
 • 📈 *Ganancia Neta Don Waldino:* *${formatGs(r.neto)}*${salidasWhatsApp("feria", fecha)}${r.observaciones ? `\n\n📝 ${r.observaciones}` : ""}
 
