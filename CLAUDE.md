@@ -3,23 +3,29 @@
 Contexto para Claude (Claude Code o chat). Leer esto antes de modificar la app.
 
 ## Qué es
-App web de una sola página (`index.html` + carpeta `img/`) para registrar ventas, stock y rendiciones de **Don Waldino Picantes**.
+App web instalable (PWA) para registrar ventas, stock y rendiciones de **Don Waldino Picantes**, sincronizada con Google Sheets.
 - Dueño: Dany. Encargada de ventas: Jazmín Rodríguez. Waldi: socio/producción.
 - App publicada: https://danyvillagra.github.io/don-waldino-app/
 - Repositorio: https://github.com/danyvillagra/don-waldino-app (rama `main`, GitHub Pages desde la raíz)
-- Carpeta local: `C:\Users\dany0\.gemini\antigravity\scratch\don-waldino-app` (creada originalmente con Google Antigravity)
+
+## Fuente oficial del programa
+- **Este repositorio es la única fuente oficial.** La carpeta local de Antigravity (`C:\Users\dany0\.gemini\antigravity\scratch\don-waldino-app`) quedó desactualizada (versión del 04/11): **nunca subir archivos desde ahí**, se perderían la sincronización y la app instalable.
+- Archivos: `index.html` (app), `manifest.webmanifest` + `sw.js` + `icons/` (app instalable), `img/` (fotos de productos).
 
 ## Cómo publicar un cambio
-1. Editar `index.html` en esta carpeta.
-2. Probar abriéndolo en el navegador (doble clic en `index.html`).
-3. Subir a GitHub (commit en `main`). GitHub Pages publica en 1–2 minutos en la misma dirección.
-4. Verificar en https://danyvillagra.github.io/don-waldino-app/?v=<algo> (el parámetro evita la caché).
+1. Partir SIEMPRE del `index.html` actual de este repositorio (`main`).
+2. Editar y probar en navegador (sin errores de consola, vista de celular).
+3. Commit en `main`. GitHub Pages publica en 1–2 minutos; el service worker busca `index.html` primero en internet, así que los cambios se ven enseguida.
+4. Si se cambian archivos precacheados (íconos, manifest), subir la versión de `CACHE` en `sw.js` (hoy `dw-app-v2`).
+5. Verificar en https://danyvillagra.github.io/don-waldino-app/?v=<algo>.
 
 ## Datos
-- **No hay servidor.** Todo se guarda en `localStorage` del navegador de cada celular/PC. Actualizar la app NO borra datos mientras la URL sea la misma.
-- Respaldo: botón de base de datos (arriba a la derecha) → exportar/importar JSON.
-- Claves: `dw_products_v1`, `dw_sales_v1`, `dw_adjustments_v1`, `dw_aregua_v1` (viejo), `dw_aregua_v2` (Areguá actual), `dw_degusts_v1` (salidas sin venta), `dw_cierres_v1` (cierres de feria), `dw_trazas_efectivo_v1` (trazabilidad de efectivo y pago de comisiones).
-- Para cargar datos históricos se usan "semillas" en el código (ej. `HISTORICAL_FERIA_0310`, `AR_SEED`) que se aplican solo si la clave no existe en ese navegador. Cuidado: cada dispositivo aplica la semilla la primera vez que abre la versión nueva.
+- Cada dispositivo guarda una copia en `localStorage` (claves con prefijo `dw_`) y el módulo `DWSync` la sincroniza con la planilla *Don Waldino – Base de datos App Ventas* (Drive de donwaldinopicantes@gmail.com) vía Apps Script (`SYNC_URL` en `index.html`).
+- Cada dispositivo se conecta una vez con nombre + clave de sincronización (la tiene Dany). Pestañas de la planilla: `_sync` (copia exacta, no tocar), `Ventas` y `Stock` (solo lectura, se regeneran).
+- Si dos dispositivos guardan a la vez, los cambios se combinan.
+- Claves locales: `dw_products_v1`, `dw_sales_v1`, `dw_adjustments_v1`, `dw_aregua_v1` (viejo), `dw_aregua_v2` (Areguá actual), `dw_degusts_v1` (salidas sin venta), `dw_cierres_v1` (cierres de feria), `dw_trazas_efectivo_v1` (efectivo y pago de comisiones). Metadatos de sync: `dwsync_*`.
+- Datos históricos cargados con "semillas" en el código (`HISTORICAL_FERIA_0310`, `AR_SEED`): se aplican solo si la clave no existe. Cambiar una semilla no altera datos ya guardados.
+- Guía completa para usuarios: PDF *Don_Waldino_Sistema_Ventas_y_Stock.pdf* en el Drive de Don Waldino.
 
 ## Productos (código – precio)
 001 Sriracha Gs 20.000 · 002 Mermelada Frutilla y Ají 40.000 · 003 Pasta de Ají 40.000 · 004 Aceite Oriental 40.000 · 005 Pickles chico 360 ml 40.000 · 006 Pickles grande 800 ml 60.000 · 007 Pasta de Ají y Morrones 40.000.
@@ -41,5 +47,4 @@ Fotos en `img/<código>-*.webp` (mapa `PRODUCT_IMAGES`).
 - Feria 03/10: confirmar cómo se liquidó realmente la comisión (regla nueva vs. lo ocurrido).
 
 ## Estilo de trabajo
-- Responder en español. Antes de cambios grandes, probar en navegador y verificar que no haya errores de consola.
-- Diseño mobile-first (Jazmín usa la app en el celular). Tailwind por CDN + íconos lucide (versión fija 0.469.0).
+- Responder en español. Diseño mobile-first (Jazmín usa la app en el celular). Tailwind por CDN + íconos lucide (versión fija 0.469.0).
