@@ -462,7 +462,7 @@
               </button>
             </div>
 
-            <!-- Pack Completo (nuevo, todos los productos) -->
+            <!-- Pack Completo (nuevo, 5 productos) -->
             <div class="bg-gradient-to-br from-red-50 via-amber-50 to-orange-50 border-2 border-amber-400 hover:border-amber-600 rounded-2xl p-4 transition shadow-sm relative flex flex-col justify-between">
               <div>
                 <div class="flex justify-between items-start">
@@ -473,11 +473,12 @@
                   <span class="font-black text-xl text-chili-700">Gs 150.000</span>
                 </div>
                 <p class="text-xs text-slate-600 mt-2">
-                  <span class="font-semibold text-slate-800">Incluye 7 productos (uno de cada uno):</span><br>
-                  • Sriracha (001) · Mermelada (002)<br>
-                  • Pasta de Ají (003) · Aceite Oriental (004)<br>
-                  • Pickles chico (005) · Pickles grande (006)<br>
-                  • Pasta Ají y Morrones (007)
+                  <span class="font-semibold text-slate-800">Incluye 5 productos:</span><br>
+                  • Sriracha (001)<br>
+                  • Mermelada Frutilla/Ají (002)<br>
+                  • Pasta Ají y Morrones (007)<br>
+                  • Pickles chico 360ml (005)<br>
+                  • Aceite Oriental (004)
                 </p>
               </div>
               <button onclick="addToCart('pack_total')" class="mt-4 w-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold py-2 px-3 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow">
@@ -1746,10 +1747,10 @@
       },
       pack_total: {
         id: "PACK-TOTAL",
-        name: "Pack Completo", // NUEVO: todos los productos (001 a 007)
+        name: "Pack Completo", // NUEVO: 5 productos
         price: 150000,
-        items: ["001", "002", "003", "004", "005", "006", "007"],
-        itemLabels: "Los 7 productos (001 a 007)"
+        items: ["001", "002", "007", "005", "004"], // Sriracha + Mermelada + Pasta Ají y Morrones + Pickles chico + Aceite Oriental
+        itemLabels: "Sriracha + Mermelada + Ají/Morrones + Pickles chico + Aceite Oriental"
       },
       pack_don_waldino: {
         id: "PACK-DON-WALDINO",
