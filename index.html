@@ -84,6 +84,7 @@
             <h1 class="font-extrabold text-lg leading-tight tracking-wide">Don Waldino</h1>
             <span class="text-[10px] bg-amber-400 text-slate-900 font-bold px-1.5 py-0.5 rounded">App de Ventas y Stock</span>
           </div>
+          <button id="hdr-usuario" type="button" onclick="DWUsuario.pedir(false)" title="Tocar para cambiar de usuario" class="text-[11px] text-red-200 hover:text-white underline decoration-dotted">Usuario: —</button>
         </div>
       </div>
 
@@ -1383,6 +1384,57 @@
     })();
   </script>
   <script>
+        /* ========================================================
+       USUARIO DEL DISPOSITIVO (Dany, Mani, Jazmín, Waldi)
+       Se guarda en localStorage "dw_usuario" y NO se sincroniza (cada dispositivo tiene el suyo).
+       Se usa también como nombre de dispositivo de DWSync (dwsync_cred.dispositivo).
+       ======================================================== */
+    const DWUsuario = (function () {
+      const KEY = "dw_usuario";
+      const OPCIONES = ["Dany", "Mani", "Jazmín", "Waldi"];
+      const ls = window.localStorage;
+      function get() { try { const v = ls.getItem(KEY); return OPCIONES.indexOf(v) !== -1 ? v : ""; } catch (e) { return ""; } }
+      function set(nombre) {
+        try { ls.setItem(KEY, nombre); } catch (e) {}
+        // Que el nombre de dispositivo de la sincronización sea el usuario
+        try {
+          const c = JSON.parse(ls.getItem("dwsync_cred"));
+          if (c && c.dispositivo !== nombre) { c.dispositivo = nombre; ls.setItem("dwsync_cred", JSON.stringify(c)); }
+        } catch (e) {}
+        refreshHeader();
+      }
+      function refreshHeader() {
+        const el = document.getElementById("hdr-usuario");
+        if (el) el.textContent = "Usuario: " + (get() || "—");
+      }
+      // Ventana modal. Con obligatorio=true no tiene forma de cerrarse sin elegir.
+      function pedir(obligatorio) {
+        return new Promise(resolve => {
+          const ov = document.createElement("div");
+          ov.id = "dw-usuario-modal";
+          ov.setAttribute("role", "dialog");
+          ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10001;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;padding:16px";
+          const actual = get();
+          ov.innerHTML = '<div style="background:#fff;border-radius:18px;padding:22px;width:min(94vw,380px);box-shadow:0 10px 30px rgba(0,0,0,.35)">' +
+            '<div style="font-weight:900;font-size:22px;letter-spacing:.08em;text-align:center;margin-bottom:4px">USUARIO</div>' +
+            '<div style="font-size:13px;color:#555;text-align:center;margin-bottom:16px">¿Quién usa este dispositivo?</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+            OPCIONES.map(n => '<button type="button" data-u="' + n + '" style="padding:22px 8px;border-radius:14px;border:2px solid ' + (n === actual ? '#dc2626' : '#e2e8f0') + ';background:' + (n === actual ? '#fef2f2' : '#f8fafc') + ';font-size:20px;font-weight:800;color:#0f172a">' + n + '</button>').join("") +
+            '</div>' +
+            (obligatorio ? '' : '<button type="button" data-cancel style="width:100%;padding:10px;border:0;background:none;color:#777;margin-top:10px;font-size:13px">Cancelar</button>') +
+            '</div>';
+          document.body.appendChild(ov);
+          ov.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { set(b.dataset.u); ov.remove(); resolve(b.dataset.u); });
+          const c = ov.querySelector("[data-cancel]");
+          if (c) c.onclick = () => { ov.remove(); resolve(get()); };
+        });
+      }
+      async function asegurar() { if (!get()) await pedir(true); return get(); }
+      return { get, set, pedir, asegurar, refreshHeader, OPCIONES };
+    })();
+    window.DWUsuario = DWUsuario;
+    const usuarioActual = () => DWUsuario.get();
+
     /* ========================================================
        SINCRONIZACIÓN CON GOOGLE SHEETS (Drive de Don Waldino)
        - Los datos siguen guardándose en el navegador (copia local).
@@ -1416,7 +1468,7 @@
         rawSet.call(ls, "dwsync_dirty", JSON.stringify([...dirty]));
       }
       function cred() { try { return JSON.parse(ls.getItem(CRED_KEY)) || null; } catch (e) { return null; } }
-      function isDataKey(k) { return typeof k === "string" && k.indexOf(PREFIX) === 0; }
+      function isDataKey(k) { return typeof k === "string" && k.indexOf(PREFIX) === 0 && k !== "dw_usuario"; } // dw_usuario es por dispositivo: no se sincroniza
       function parse(txt) { try { return JSON.parse(txt); } catch (e) { return txt; } }
 
       /* ---------- Combinación de cambios (3 vías) ---------- */
@@ -1614,9 +1666,7 @@
           ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif";
           ov.innerHTML = '<form style="background:#fff;border-radius:16px;padding:22px;width:min(92vw,360px);box-shadow:0 10px 30px rgba(0,0,0,.3)">' +
             '<div style="font-weight:800;font-size:18px;margin-bottom:6px">🌶️ Conectar con la base de Don Waldino</div>' +
-            '<div style="font-size:13px;color:#555;margin-bottom:14px">Se pide una sola vez en este dispositivo.</div>' +
-            '<label style="font-size:13px;font-weight:600">Tu nombre</label>' +
-            '<input name="d" required placeholder="Ej: Jazmín" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin:4px 0 12px">' +
+            '<div style="font-size:13px;color:#555;margin-bottom:14px">Se pide una sola vez en este dispositivo. Usuario: <b>' + (window.DWUsuario ? DWUsuario.get() : "") + '</b></div>' +
             '<label style="font-size:13px;font-weight:600">Clave de sincronización</label>' +
             '<input name="c" required type="password" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin:4px 0 16px">' +
             '<button style="width:100%;padding:11px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-weight:700">Conectar</button>' +
@@ -1626,7 +1676,7 @@
           ov.querySelector("form").onsubmit = ev => {
             ev.preventDefault();
             const f = ev.target;
-            rawSet.call(ls, CRED_KEY, JSON.stringify({ clave: f.c.value.trim(), dispositivo: f.d.value.trim() }));
+            rawSet.call(ls, CRED_KEY, JSON.stringify({ clave: f.c.value.trim(), dispositivo: (window.DWUsuario && DWUsuario.get()) || "" }));
             ov.remove(); resolve(true);
           };
         });
@@ -1642,6 +1692,13 @@
       };
 
       async function boot(init) {
+        // 1) Usuario del dispositivo (obligatorio, se pide una sola vez)
+        if (window.DWUsuario) {
+          await DWUsuario.asegurar();
+          DWUsuario.refreshHeader();
+          const cu = cred();   // el nombre de dispositivo de la sync es el usuario
+          if (cu && cu.dispositivo !== DWUsuario.get()) { cu.dispositivo = DWUsuario.get(); rawSet.call(ls, CRED_KEY, JSON.stringify(cu)); }
+        }
         if (!SYNC_URL) { init(); return; }
         if (!cred()) {
           const ok = await askCred();
@@ -2384,7 +2441,8 @@
         items: itemsSnapshot,
         total: totalVenta,
         comision: comision,
-        encargada: "Jazmín Rodríguez"
+        encargada: "Jazmín Rodríguez",
+        usuario: usuarioActual()
       };
 
       sales.unshift(saleObj);
@@ -2515,7 +2573,8 @@
         newStock: newStock,
         motivo: motivo,
         detalle: tipo === "set" ? `Fijado en ${cantidad}` : (tipo === "add" ? `+${cantidad}` : `-${cantidad}`),
-        user: "Jazmín Rodríguez"
+        user: "Jazmín Rodríguez",
+        usuario: usuarioActual()
       };
 
       adjustments.unshift(adjRecord);
@@ -2693,7 +2752,7 @@
             id: "ADJ-" + l.id + "-" + it.id, fecha: new Date().toLocaleDateString("es-PY"),
             productId: p.id, productName: p.name, prevStock: prev, newStock: p.stock,
             motivo: `Entrega a Areguá ${fmtFecha(l.fecha)}${l.entregadoPor ? " (" + l.entregadoPor + ")" : ""}`,
-            detalle: `-${it.qty} (consignación Areguá)`, user: "Sistema"
+            detalle: `-${it.qty} (consignación Areguá)`, user: "Sistema", usuario: usuarioActual()
           });
         });
         l.aplicadoStock = true;
@@ -2923,6 +2982,7 @@
         if (!hasta) { alert("Indicá la fecha de la rendición."); return; }
         const sinDetalle = document.getElementById("ar-sindetalle").checked;
         const rec = { id: r ? r.id : "AR-R-" + Date.now().toString().slice(-7), desde: document.getElementById("ar-desde").value, hasta, obs: document.getElementById("ar-obs").value.trim() };
+        if (!r) rec.usuario = usuarioActual();
         if (sinDetalle) {
           const neto = parseInt(document.getElementById("ar-neto").value);
           if (!(neto > 0)) { alert("Ingresá el monto neto."); return; }
@@ -2960,6 +3020,7 @@
         const monto = parseInt(document.getElementById("ar-pago-monto").value);
         if (!(monto > 0)) { alert("Ingresá un monto válido."); return; }
         const rec = { id: p ? p.id : "AR-P-" + Date.now().toString().slice(-7), tipo: document.getElementById("ar-pago-tipo").value, fecha: document.getElementById("ar-pago-fecha").value, monto, obs: document.getElementById("ar-pago-obs").value.trim() };
+        if (!p) rec.usuario = usuarioActual();
         if (p) Object.assign(p, rec); else ar.pagos.push(rec);
         saveAr(); closeModal("modalAregua"); renderAll();
         showToast("Pago de Areguá guardado.");
@@ -2985,7 +3046,7 @@
         const fecha = document.getElementById("ar-lote-fecha").value;
         const items = arFormItems();
         if (!fecha || !items.length) { alert("Indicá fecha y al menos un producto."); return; }
-        ar.lotes.push({ id: "AR-L-" + Date.now().toString().slice(-7), fecha, entregadoPor: document.getElementById("ar-lote-por").value, items, obs: document.getElementById("ar-lote-obs").value.trim(), aplicadoStock: false });
+        ar.lotes.push({ id: "AR-L-" + Date.now().toString().slice(-7), fecha, entregadoPor: document.getElementById("ar-lote-por").value, items, obs: document.getElementById("ar-lote-obs").value.trim(), aplicadoStock: false, usuario: usuarioActual() });
         aplicarLotesAlStock();
         saveAr(); closeModal("modalAregua"); renderAll();
         showToast(`Entrega a Areguá registrada: ${itemsU(items)} unidades.`);
@@ -3012,7 +3073,7 @@
           const p = products.find(x => x.id === it.id);
           if (!p) return;
           const prev = p.stock; p.stock += it.qty;
-          adjustments.unshift({ id: "ADJ-DEL-" + rec.id + "-" + it.id, fecha: new Date().toLocaleDateString("es-PY"), productId: p.id, productName: p.name, prevStock: prev, newStock: p.stock, motivo: `Entrega a Areguá ${fmtFecha(rec.fecha)} eliminada`, detalle: `+${it.qty}`, user: "Jazmín Rodríguez" });
+          adjustments.unshift({ id: "ADJ-DEL-" + rec.id + "-" + it.id, fecha: new Date().toLocaleDateString("es-PY"), productId: p.id, productName: p.name, prevStock: prev, newStock: p.stock, motivo: `Entrega a Areguá ${fmtFecha(rec.fecha)} eliminada`, detalle: `+${it.qty}`, user: "Jazmín Rodríguez", usuario: usuarioActual() });
         });
         saveProducts(); saveAdjustments();
       }
@@ -3554,7 +3615,7 @@ _Stock automático - Don Waldino_`;
         const record = { consignacion,
           id: `${grupo}-${i + 1}`, grupo, fecha: fechaVal, timestamp: ts, tipo, punto,
           productId: prodId, productName: prod.name, cantidad, precioUnit: prod.price, valor: prod.price * cantidad,
-          prevStock, newStock: prod.stock, motivo, destinatario, autorizadoPor, encargada: "Jazmín Rodríguez"
+          prevStock, newStock: prod.stock, motivo, destinatario, autorizadoPor, encargada: "Jazmín Rodríguez", usuario: usuarioActual()
         };
         degustaciones.unshift(record);
         if (!consignacion) adjustments.unshift({
@@ -3589,7 +3650,7 @@ _Stock automático - Don Waldino_`;
           adjustments.unshift({
             id: "ADJ-ANUL-" + d.id, fecha: new Date().toLocaleDateString("es-PY"),
             productId: d.productId, productName: d.productName, prevStock: prev, newStock: prod.stock,
-            motivo: `Anulación de ${d.tipo}: ${motivo.trim()}`, detalle: `+${d.cantidad} (anulación)`, user: "Jazmín Rodríguez"
+            motivo: `Anulación de ${d.tipo}: ${motivo.trim()}`, detalle: `+${d.cantidad} (anulación)`, user: "Jazmín Rodríguez", usuario: usuarioActual()
           });
         }
         d.anulada = true;
@@ -3935,14 +3996,14 @@ _Stock automático - Don Waldino_`;
         if (tipo === "entrega") {
           // Solo se puede pasar lo que todavía tiene Jazmín; lo de otras personas se deposita o se detalla en "otro".
           if (bal.jaz <= 0) { alert("Jazmín ya no tiene efectivo para entregar. Registrá el depósito u otro destino."); return; }
-          t.efectivo.pasos.push({ tipo, a, monto: bal.jaz, de: "Jazmín", fecha: fechaMov, ref, registrado: ahora });
+          t.efectivo.pasos.push({ tipo, a, monto: bal.jaz, de: "Jazmín", fecha: fechaMov, ref, registrado: ahora, usuario: usuarioActual() });
         } else {
           // Con efectivo en manos de otras personas, el movimiento se aplica a esas partidas; lo que retiene Jazmín queda aparte hasta su turno.
           const fuentes = Object.entries(bal.held).filter(([k, v]) => v > 0 && (bal.otros.length === 0 || k !== "Jazmín"));
-          fuentes.forEach(([quien, v]) => t.efectivo.pasos.push({ tipo, a, monto: v, de: quien, fecha: fechaMov, ref, registrado: ahora }));
+          fuentes.forEach(([quien, v]) => t.efectivo.pasos.push({ tipo, a, monto: v, de: quien, fecha: fechaMov, ref, registrado: ahora, usuario: usuarioActual() }));
         }
       } else {
-        t.efectivo.pasos.push({ tipo, a, fecha: fechaMov, ref, registrado: new Date().toISOString() });
+        t.efectivo.pasos.push({ tipo, a, fecha: fechaMov, ref, registrado: new Date().toISOString(), usuario: usuarioActual() });
       }
       saveTrazas();
       renderAll();
@@ -3968,7 +4029,7 @@ _Stock automático - Don Waldino_`;
       const fechaPago = document.getElementById("com-fecha").value || todayLocal();
       const ref = document.getElementById("com-ref").value.trim();
       const t = getTraza(fecha);
-      t.comision = { pagada: true, fecha: fechaPago, ref, registrado: new Date().toISOString() };
+      t.comision = { pagada: true, fecha: fechaPago, ref, registrado: new Date().toISOString(), usuario: usuarioActual() };
       saveTrazas();
       renderAll();
       showResumenFeria(fecha);
@@ -4206,7 +4267,7 @@ _Stock automático - Don Waldino_`;
         if (!v.ok) { alert(v.msg); return; }
         const fechaEntrega = document.getElementById("cierre-entrega-fecha").value || todayLocal();
         pasosNuevos = partidasEfectivo.map(pt => {
-          const base = { monto: pt.monto, fecha: fechaEntrega, ref: "", registrado: new Date().toISOString() };
+          const base = { monto: pt.monto, fecha: fechaEntrega, ref: "", registrado: new Date().toISOString(), usuario: usuarioActual() };
           if (pt.tipo === "entrega") return Object.assign({ tipo: "entrega", a: nombrePersonaPartida(pt) }, base);
           if (pt.tipo === "gasto") return Object.assign({ tipo: "gasto", a: pt.concepto.trim() }, base);
           return Object.assign({ tipo: "queda", a: "Jazmín" }, base);
@@ -4230,7 +4291,8 @@ _Stock automático - Don Waldino_`;
         frascos: r.frascos,
         cantVentas: r.ventas.length,
         observaciones: obs,
-        encargada: "Jazmín Rodríguez"
+        encargada: "Jazmín Rodríguez",
+        usuario: usuarioActual()
       };
 
       const existingIdx = cierresFeria.findIndex(c => c.fecha === fechaVal);
